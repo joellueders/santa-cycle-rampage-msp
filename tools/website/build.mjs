@@ -1,3 +1,4 @@
+import { renderSafetyNotice, renderSafetyDialog } from './safety.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -92,13 +93,13 @@ export function renderPage(c, mode = 'default') {
   return cleanCopy(`<!doctype html>
 <html lang="en" data-page-mode="${mode}" data-site-mode="${mode}"><head>
 ${pageHead(c, { page: 'home', title: `${c.eventName} ${d.year} | Local redesign test`, description: c.copy.description, schema: eventSchema(c) })}
-</head><body data-home-page>
+<link rel="stylesheet" href="${asset('safety.css')}"><script src="${asset('safety.js')}" defer></script></head><body data-home-page>
 <a class="skip-link" href="#main-content">Skip to content</a>
 ${header(c, { mode })}
 <main id="main-content" tabindex="-1">
 <section class="hero" id="about" aria-labelledby="event-title"><div class="wrap hero-layout">
 <p class="eyebrow hero-eyebrow"><span class="default-only">Minneapolis · Riding since 2013</span><span class="rebel-only">Santa bike ride · Toy drive · ${escape(shortRideDate)} · Minneapolis</span></p>
-<div class="hero-heading"><h1 class="display hero-title" id="event-title"><span class="default-only"><span class="event-region">${escape(region)}</span><span class="title-line">${escape(titleFirst)}</span><span class="title-line">${escape(titleLast)}</span></span><span class="rebel-only rebel-title">${rebel.headline.map(line => `<span>${escape(line)}</span>`).join('')}</span></h1><p class="hero-response rebel-only">${escape(rebel.response)}</p></div>
+<div class="hero-heading"><h1 class="display hero-title" id="event-title"><span class="default-only"><span class="event-region">${escape(region)}</span><span class="title-line">${escape(titleFirst)}</span><span class="title-line">${escape(titleLast)}</span></span><span class="rebel-only rebel-title">${rebel.headline.map(line => `<span>${escape(line)}</span>`).join('')}</span></h1><p class="safety-build">${escape(c.build.version)}<br>${escape(c.build.name)}</p><p class="hero-response rebel-only">${escape(rebel.response)}</p></div>
 <p class="hero-tagline">${escape(c.copy.tagline)}</p>
 <p class="hero-description default-only">${escape(c.copy.description)}</p>
 ${video(c, 'hero', 'hero-film')}
@@ -111,12 +112,12 @@ ${video(c, 'hero', 'hero-film')}
 ${introduction(c, mode)}
 <section class="content-section schedule-section" id="schedule" aria-labelledby="schedule-title"><span class="legacy-section-anchor" id="stops" aria-hidden="true"></span><p class="eyebrow">${escape(d.monthYear)}</p><h2 class="display section-title" id="schedule-title">${d.year} schedule</h2>${schedule(c)}</section>
 <section class="content-section gifts-section" id="toy" aria-labelledby="gift-title"><span class="legacy-section-anchor" id="gifts" aria-hidden="true"></span><div class="gift-panel"><p class="eyebrow">The ride gives back</p><h2 class="display" id="gift-title">${sectionHeading(c, 'gifts', 'Bring a gift.')}</h2><p class="toy-purpose">${escape(c.toyDrive.purpose)}</p><p>${bodyCopy(c, "gifts", `Bring ${escape(c.toyDrive.item)} and carry it on your bike. We collect at ${escape(c.toyDrive.collection)}, and the toys go to ${escape(c.toyDrive.recipient)}. ${escape(c.toyDrive.tagline)}`)}</p></div><aside class="spectator-card"><h3>${bodyCopy(c, "spectatorHeading", "Not riding? Come for the Santas.")}</h3><p>${bodyCopy(c, "spectator", "Meet us at a brewery or travel between stops by car. If you drink, have someone sober drive. Plan lunch with friends at one of our stops, and don't mention the Santas. Let us be the surprise.")}</p></aside></section>
-<section class="content-section faq-section shared-faq" id="faq" aria-labelledby="faq-title"><h2 class="display section-title" id="faq-title">${sectionHeading(c, 'faq', 'FAQ')}</h2>${faq}</section>
+${renderSafetyNotice()}<section class="content-section faq-section shared-faq" id="faq" aria-labelledby="faq-title"><h2 class="display section-title" id="faq-title">${sectionHeading(c, 'faq', 'FAQ')}</h2>${faq}</section>
 <section class="content-section vibe-section" id="vibe" aria-labelledby="vibe-title"><p class="eyebrow">Joy in the wild</p><h2 class="display section-title" id="vibe-title"><span class="default-only">The vibe</span><span class="rebel-only">${escape(rebel.vibeHeading)}</span></h2><p class="section-intro">${bodyCopy(c, "vibe", "A little absurdity, a little beer, a gentle disregard for social norms, and a whole lot of bicycles, kindness, and holiday cheer.")}</p><div class="vibe-grid">${video(c, 'vibe', 'portrait-video')}${photo('decorated-bike-rider.jpg', 'A Santa rider beside a bicycle covered in garland, ornaments and a reindeer decoration', 'Decorate your bike')}${photo('brewery.jpg', 'A brewery crowded with Santa-costumed riders', 'Raise a little cheer')}${photo('elf.jpg', 'Buddy the Elf with two festive riders in the snow', 'A few misfits')}${photo('aerial.jpg', 'A stream of Santa cyclists seen from above', 'Make the city smile')}${video(c, 'crew')}</div><div class="vibe-note"><h3>Dress like Santa.</h3><p>${bodyCopy(c, "costume", "A Santa suit is the idea. We've also had Christmas trees, Krampus, and a whole assortment of characters from the old stop-motion Christmas specials.")}</p><p>${bodyCopy(c, "connection", vibeCopy)}</p></div></section>
 ${renderHistoryHub(c)}
 <section class="content-section join-section" id="join" aria-labelledby="join-title"><p class="eyebrow">Ride updates and more cheer</p><h2 class="display section-title" id="join-title">${sectionHeading(c, 'join', 'Join the joy')}</h2><div class="join-actions"><a class="button" href="${escape(c.links.facebook)}" target="_blank" rel="noopener">Facebook</a><a class="button button-outline" href="${escape(c.links.instagram)}" target="_blank" rel="noopener">Instagram</a>${c.email.enabled && c.email.signupUrl ? `<a class="button button-outline" href="${escape(c.email.signupUrl)}">Email list</a>` : ''}<a class="button button-outline" href="${escape(c.links.press)}">Press</a><a class="button button-outline" href="${escape(c.links.contact)}">Contact</a></div>${video(c, 'history', 'wide-film farewell-film')}</section>
 </div></div></main>
-${footer(c)}${sticky(c)}<script src="${asset('email-signup.js')}" defer></script>
+${footer(c)}${sticky(c)}${renderSafetyDialog()}<script src="${asset('email-signup.js')}" defer></script>
 </body></html>`);
 }
 

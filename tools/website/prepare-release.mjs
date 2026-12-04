@@ -24,7 +24,7 @@ function copy(source, relative) {
   copyFileSync(source, path.join(target, relative));
   files.add(relative);
 }
-const runtime = ['default.css', 'components.css', 'rebel.css', 'pages.css', 'mode-boot.js', 'site.js', 'email-signup.js', 'monster.css', 'monster-match.css', 'monster-vhs.css', 'monster-preview.js', 'monster-takeover.mjs', 'cutout-cast.css'];
+const runtime = ['safety.css', 'safety.js', 'default.css', 'components.css', 'rebel.css', 'pages.css', 'mode-boot.js', 'site.js', 'email-signup.js', 'monster.css', 'monster-match.css', 'monster-vhs.css', 'monster-preview.js', 'monster-takeover.mjs', 'cutout-cast.css'];
 const versions = {};
 for (const name of runtime) {
   const text = readFileSync(path.join(directory, name), 'utf8').replaceAll('santa-claude-test-mode', 'santa-site-mode');

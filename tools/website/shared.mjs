@@ -39,7 +39,7 @@ export function pageHead(c, { page, title, description, themeable = true, schema
 }
 
 export function footer(c, page = 'story') {
-  return `<footer class="page-footer"><div class="wrap"><span>${escape(c.eventName)} · Minneapolis, Minnesota</span><a href="${escape(c.links.story)}" data-mode-link>Read the full story</a><span class="print-url">${escape(new URL(c.links[page], c.links.canonical).href)}</span></div></footer>`;
+  return `<footer class="page-footer"><div class="wrap"><span>${escape(c.eventName)} · Minneapolis, Minnesota</span><a href="${page === 'home' ? '#ride-responsibly' : 'index.html#ride-responsibly'}" class="safety-footer-link">Ride responsibly</a><a href="${escape(c.links.story)}" data-mode-link>Read the full story</a><span class="print-url">${escape(new URL(c.links[page], c.links.canonical).href)}</span></div></footer>`;
 }
 
 export function sticky(c) {
