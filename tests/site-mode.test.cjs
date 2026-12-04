@@ -15,8 +15,10 @@ function visit(file, query = '', saved = null, blocked = false) {
   vm.runInNewContext(boot, { document, location: { href: 'https://santacyclerampagemsp.org/' + pathname + query, search: query }, URL, URLSearchParams, localStorage: { getItem: () => { if (blocked) throw Error('Blocked'); return saved; }, setItem() {} } });
   return document.documentElement.dataset.siteMode;
 }
-test('the homepage opens in regular mode and the Rebel link and query select the requested mode', () => {
-  assert.equal(visit('index.html'), 'default');
+test('the homepage opens in Rebel mode and honors explicit and saved choices', () => {
+  assert.equal(visit('index.html'), 'rebel');
+  assert.equal(visit('index.html', '', 'default'), 'default');
+  assert.equal(visit('index.html', '', null, true), 'rebel');
   assert.equal(visit('index.html', '?mode=rebel'), 'rebel');
   assert.equal(visit('index.html', '?mode=default', 'rebel'), 'default');
   assert.equal(visit('rebel.html', '', 'default'), 'rebel');
