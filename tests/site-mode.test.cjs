@@ -25,15 +25,15 @@ test('the homepage opens in Rebel mode and honors explicit and saved choices', (
   assert.equal(visit('rebel.html', '?mode=default'), 'default');
   assert.equal(visit('rebel.html', '', null, true), 'rebel');
 });
-test('shared event, calendar, media and reduced FAQ remain present', () => {
+test('shared event, current date, media and reduced FAQ remain present', () => {
   assert.equal((html.match(/id="when-where"/g) || []).length, 1);
   assert.equal((html.match(/id="video-hero"/g) || []).length, 1);
   assert.equal((html.match(/<details data-faq-id=/g) || []).length, 6);
-  assert.match(html, /href="santa-cycle-rampage-2026\.ics" download/);
+  assert.doesNotMatch(html, /href="santa-cycle-rampage-2026\.ics"/);
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
-  assert.equal(schema.startDate, '2026-12-05T10:00:00-06:00');
+  assert.equal(schema.startDate, '2027-12-04');
   assert.equal(schema.isAccessibleForFree, true);
-  assert.equal(schema.location.name, "Cuzzy's");
+  assert.equal(schema.location.name, undefined);
   assert.equal(schema.endDate, undefined);
   assert.match(html, /Rebel Mode/);
   assert.match(html, /Fudge that! There’s something/);
@@ -131,7 +131,7 @@ test('homepage uses one shared set of step rows and the requested nav anchors', 
     assert.deepEqual([...nav.matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/g)].map(x => [x[1], x[2]]), [['#what','What is this?'],['#schedule','Schedule'],['#toy','Toy drive'],['#faq','FAQ'],['#history','History'],['press.html','Press']]);
     for (const id of ['what','schedule','toy','faq','history']) assert.ok(text.includes(`id="${id}"`));
     assert.match(text, /<mark class="lights-reminder">bring front and rear lights<\/mark>/);
-    assert.match(text, /meet at 10 AM for breakfast\. Note: Many riders join/);
+    assert.match(text, /Details for 2027 will be announced later/);
     assert.match(text.replace(/<[^>]+>/g, ''), /Drinking is optional\./);
   }
 });
@@ -145,31 +145,18 @@ test('both themes end with the correctly credited trail farewell video', () => {
   assert.match(page('story.html'), /Footage: Mike Binkley/);
 });
 
-test('both homepage entry points show seven linked stops that match the calendar', () => {
-  assert.doesNotMatch(page('site-assets/site.js'), /schedule-card/, 'The runtime must leave the linked schedule in the page');
-  const calendar = page('santa-cycle-rampage-2026.ics').replace(/\r\n[ \t]/g, '');
-  const description = calendar.match(/^DESCRIPTION:([^\r\n]+)/m)[1];
-  const meetup = description.match(/^Meet at (.+?) at (\d+(?::\d{2})? [AP]M)\./);
-  const arrivals = description.match(/Approximate arrival times: ([^.]+)\./)[1].split('; ');
-  const normalizeName = name => name.normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('’', "'");
-  const normalizeTime = time => time === 'noon' ? '12:00 PM' : time.replace(/^(\d+) ([AP]M)$/, '$1:00 $2');
-  const calendarStops = [
-    [normalizeName(meetup[1]), normalizeTime(meetup[2])],
-    ...arrivals.map(stop => {
-      const [, name, time] = stop.match(/^(.+?) (noon|\d+:\d{2} [AP]M)$/);
-      return [normalizeName(name), normalizeTime(time)];
-    })
-  ];
-  assert.equal(calendarStops.length, 7);
+test('both homepage entry points show the 2027 date and no stale event logistics', () => {
   for (const name of ['index.html', 'rebel.html']) {
     const home = page(name);
-    const rows = [...home.matchAll(/<div class="schedule-row"><span>([^<]+)<\/span><a href="https:\/\/[^"]+"[^>]*>([^<]+) ↗<\/a><\/div>/g)];
-    const stops = rows.map(([, time, venue]) => [normalizeName(venue), normalizeTime(time.split(' · ')[0])]);
-    assert.deepEqual(stops, calendarStops, name);
+    assert.match(home, /See you December 4, 2027!/);
+    assert.match(home, /meetup, scheduled stops, and times will be announced later/);
+    assert.doesNotMatch(home, /Cuzzy|Utepils|Fulton Taproom|2026\.ics|1972798296683555|10 AM|15 miles|6 breweries/);
     assert.equal((home.match(/>Keep me posted<\/button>/g) || []).length, 2);
-    assert.match(home, /href="story.html#minneapolis"/);
-    assert.doesNotMatch(home, /countdown-display|COUNTDOWN LIVE/);
   }
+  assert.doesNotMatch(page('site-assets/site.js'), /Cuzzy|10 AM|Utepils/);
+  const status = page('press.html').match(/<aside class="press-status"[\s\S]*?<\/aside>/)[0];
+  assert.match(status, /See you December 4, 2027!/);
+  assert.doesNotMatch(status, /Cuzzy|Utepils|2026|10 AM/);
 });
 
 test('all pages have unique IDs and working same-page anchors', () => {
@@ -191,25 +178,4 @@ test('calendar contains actual CRLF records and matches homepage start time', ()
   const unfolded = calendar.replace(/\r\n[ \t]/g, '');
   assert.match(unfolded, /\r\nDTSTART:20261205T160000Z\r\n/);
   assert.match(unfolded, /\r\nLOCATION:Cuzzy's\\, Minneapolis\\, MN\r\n/);
-});
-
-test('pending schedule keeps the meetup and signup but omits unpublished stop details', async () => {
-  const { pendingScheduleFiles } = await import('../tools/website/prepare-pending-schedule.mjs');
-  const pending = pendingScheduleFiles(page);
-  for (const name of ['index.html', 'rebel.html']) {
-    const home = pending.get(name);
-    assert.match(home, /Brewery stops to be announced/);
-    assert.match(home, /aria-label="Confirmed meetup"><div class="schedule-row"><span>10:00 AM · Start<\/span><a href="https:\/\/cuzzys.com\//);
-    assert.equal((home.match(/class="schedule-row"/g) || []).length, 1);
-    assert.equal((home.match(/>Keep me posted<\/button>/g) || []).length, 2);
-    assert.match(home, /href="story.html#minneapolis"/);
-  }
-  const press = pending.get('press.html');
-  assert.match(press, /<dt>(?:Route|Brewery) stops<\/dt><dd>To be announced<\/dd>/);
-  assert.match(press, /<dt>(?:Starting place|Start location)<\/dt><dd>Cuzzy’s(?:, North Loop Minneapolis)?<\/dd>/);
-  const calendar = pending.get('santa-cycle-rampage-2026.ics').replace(/\r\n[ \t]/g, '');
-  assert.match(calendar, /DTSTART:20261205T160000Z\r\n/);
-  assert.match(calendar, /DESCRIPTION:Meet at Cuzzy's at 10 AM\. Brewery stops and times will be announced later\./);
-  assert.doesNotMatch(calendar, /DTEND:/);
-  for (const content of pending.values()) assert.doesNotMatch(content, /Utepils|Fulton Taproom|5:30 PM/);
 });

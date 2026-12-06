@@ -14,18 +14,9 @@ Preview from the project root:
 
 Open http://127.0.0.1:8786/.
 
-## Before brewery stops are announced
+## Seasonal rollover
 
-For the current release layout, prepare a pending version in a new directory:
-
-    node tools/website/prepare-pending-schedule.mjs work/pending-schedule
-
-Use those four files together in the pending release checkout. The two
-homepages keep the confirmed meetup and signup. The press page and calendar
-also omit the unannounced stops and times. The command reads the current
-published files and leaves them in place. The pending version assumes the
-meetup itself is already confirmed. Release the published versions together
-when the stops are ready to announce.
+The 2027 schedule and meetup are not yet announced. The older `prepare-pending-schedule.mjs` assumes the 2026 meetup and must not be used for the 2027 site without revision. Keep the homepage, press page, metadata and any future calendar download consistent.
 
 # Older redesign tooling
 

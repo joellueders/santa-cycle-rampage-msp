@@ -197,3 +197,10 @@ html[data-site-mode="rebel"] .monster-footer-emblem:focus-visible { outline: 3px
   html[data-site-mode="rebel"] .date-card .email-fields .button { font-size: 13px; min-width: 106px; }
   html[data-site-mode="rebel"] .uprising-section { margin-inline: -16px; padding-inline: 16px; }
 }
+
+/* The next ride has a date but no announced meetup yet. */
+html[data-site-mode="rebel"] .ride-date { white-space: normal; }
+@media (min-width: 901px) {
+  html[data-site-mode="rebel"] .date-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  html[data-site-mode="rebel"] .date-card .email-signup { grid-area: 1/2/3/3; }
+}

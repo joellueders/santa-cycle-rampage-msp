@@ -204,17 +204,3 @@
   connection?.addEventListener?.('change', preferencesChanged);
   document.addEventListener('visibilitychange', () => states.forEach(update));
 })();
-
-// Confirmed 2026 route. Keep this beside the rendered site while the route
-// content is still emitted as compact HTML by the static build.
-(() => {
-  const set = (selector, value) => { const el = document.querySelector(selector); if (el) el.textContent = value; };
-  set('.date-card .meet-time', 'Meet at Cuzzy’s · 10 AM · Free');
-  document.querySelectorAll('.location-status, .compact-location-copy').forEach((el) => {
-    el.innerHTML = '<strong>Starting spot: Cuzzy’s.</strong> Meet at 10 AM, then ride together through Minneapolis.';
-  });
-  set('.compact-location summary', 'Starting location: Cuzzy’s');
-  document.querySelectorAll('.participation-steps li:first-child p').forEach((el) => {
-    el.innerHTML = '<span class="default-only">Put on your Santa suit. Meet at Cuzzy’s at 10 AM, or join us at any stop along the route.</span><span class="rebel-only">Put on the suit. Meet at Cuzzy’s at 10 AM, or join the party anywhere along the route.</span>';
-  });
-})();
