@@ -204,3 +204,13 @@ html[data-site-mode="rebel"] .ride-date { white-space: normal; }
   html[data-site-mode="rebel"] .date-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   html[data-site-mode="rebel"] .date-card .email-signup { grid-area: 1/2/3/3; }
 }
+
+/* Keep the original art panel within the combined What is this section. */
+html[data-site-mode="rebel"] .uprising-section .brewery-film { margin-top: -270px; }
+@media (max-width: 900px) {
+  html[data-site-mode="rebel"] .uprising-section .brewery-film { margin-top: 0; }
+}
+.ride-recap dl { display: flex; flex-wrap: wrap; gap: 16px 32px; }
+.ride-recap dd { margin: 0; font-size: 24px; font-weight: 900; }
+.ride-recap img { display: block; width: 100%; height: auto; }
+.schedule-signup-link { margin-top: 10px; }
