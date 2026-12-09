@@ -116,6 +116,13 @@
   } else posters.forEach(loadPoster);
   const sync = state => {
     const playing = !state.video.paused && !state.video.ended;
+    const loading = playing && state.video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
+    if (loading) {
+      state.button.textContent = '…';
+      state.button.setAttribute('aria-label', 'Cancel loading: ' + state.label);
+      state.shell.dataset.playing = 'false';
+      return;
+    }
     state.button.innerHTML = '<svg class="video-control-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + (playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'm8 4 12 8-12 8Z') + '"/></svg>';
     state.button.setAttribute('aria-label', (playing ? 'Pause: ' : 'Play: ') + state.label);
     state.shell.dataset.playing = String(playing);
@@ -130,7 +137,7 @@
     state.loaded = true;
   };
   const update = state => {
-    if (state.visible && state.posterReady !== false && !document.hidden && !state.pausedByUser && (!limited() || state.startedByUser)) {
+    if (state.visible && state.posterReady !== false && !document.hidden && !state.pausedByUser && ((state.autoplay && !limited()) || state.startedByUser)) {
       load(state);
       state.video.play().catch(() => sync(state));
     } else state.video.pause();
@@ -144,6 +151,8 @@
     video.playsInline = true;
     video.controls = false;
     video.tabIndex = -1;
+    // The labeled control represents these muted decorative clips.
+    video.setAttribute('aria-hidden', 'true');
     video.querySelectorAll('source').forEach(source => {
       if (source.hasAttribute('src')) { source.dataset.src = source.getAttribute('src'); source.removeAttribute('src'); }
     });
@@ -157,12 +166,20 @@
     button.className = 'video-toggle icon-video-toggle';
     button.setAttribute('aria-controls', video.id);
     shell.append(button);
-    const state = { video, shell, button, label: video.getAttribute('aria-label') || 'Ride video', visible: false, loaded: false, pausedByUser: false, startedByUser: false };
+    const state = { video, shell, button, label: video.getAttribute('aria-label') || 'Ride video', visible: false, autoplay: video.id === 'video-hero', loaded: false, pausedByUser: false, startedByUser: false };
     button.addEventListener('click', () => {
-      if (video.paused) { state.pausedByUser = false; state.startedByUser = true; load(state); video.play().catch(() => sync(state)); }
-      else { state.pausedByUser = true; video.pause(); }
+      if (video.paused) {
+        state.pausedByUser = false;
+        state.startedByUser = true;
+        load(state);
+        video.play().catch(() => sync(state));
+      } else {
+        state.pausedByUser = true;
+        video.pause();
+      }
+      sync(state);
     });
-    ['play', 'pause', 'ended', 'error'].forEach(event => video.addEventListener(event, () => sync(state)));
+    ['play', 'playing', 'waiting', 'pause', 'ended', 'error'].forEach(event => video.addEventListener(event, () => sync(state)));
     states.push(state);
     sync(state);
     if (video.id === 'video-hero' && video.poster && window.Image) {

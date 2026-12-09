@@ -77,3 +77,12 @@ html[data-site-mode="rebel"] [data-monster-media][data-takeover="burst"]::after 
   html[data-site-mode="rebel"] [data-monster-media] .hero-film :is(video,.media-caption) { opacity: 1 !important; animation: none !important; transform: none !important; filter: none !important; }
   html[data-site-mode="rebel"] [data-monster-media]::after { display: none; }
 }
+
+@media (max-width: 900px) {
+  html[data-site-mode="default"] .date-card { order: 3; }
+  html[data-site-mode="default"] .default-hero-slot { order: 4; }
+  html[data-site-mode="rebel"] .date-card { grid-area: 6/1; margin-bottom: 20px; }
+  html[data-site-mode="rebel"] .monster-art { grid-area: 9/1; }
+  .schedule-description { order: 0; }
+  .schedule-route { order: 1; }
+}
