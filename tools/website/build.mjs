@@ -99,7 +99,7 @@ ${header(c, { mode })}
 <main id="main-content" tabindex="-1">
 <section class="hero" id="about" aria-labelledby="event-title"><div class="wrap hero-layout">
 <p class="eyebrow hero-eyebrow"><span class="default-only">Minneapolis · Riding since 2013</span><span class="rebel-only">Santa bike ride · Toy drive · ${escape(shortRideDate)} · Minneapolis</span></p>
-<div class="hero-heading"><h1 class="display hero-title" id="event-title"><span class="default-only"><span class="event-region">${escape(region)}</span><span class="title-line">${escape(titleFirst)}</span><span class="title-line">${escape(titleLast)}</span></span><span class="rebel-only rebel-title">${rebel.headline.map(line => `<span>${escape(line)}</span>`).join('')}</span></h1><p class="safety-build">${escape(c.build.version)}<br>${escape(c.build.name)}</p><p class="hero-response rebel-only">${escape(rebel.response)}</p></div>
+<div class="hero-heading"><h1 class="display hero-title" id="event-title"><span class="default-only"><span class="event-region">${escape(region)}</span><span class="title-line">${escape(titleFirst)}</span><span class="title-line">${escape(titleLast)}</span></span><span class="rebel-only rebel-title">${rebel.headline.map(line => `<span>${escape(line)}</span>`).join('')}</span></h1><p class="hero-response rebel-only">${escape(rebel.response)}</p></div>
 <p class="hero-tagline">${escape(c.copy.tagline)}</p>
 <p class="hero-description default-only">${escape(c.copy.description)}</p>
 ${video(c, 'hero', 'hero-film')}
