@@ -64,7 +64,7 @@ html[data-site-mode="rebel"] .date-card::before { top: -15px; }
 html[data-site-mode="rebel"] .date-card::after { bottom: -15px; }
 html[data-site-mode="rebel"] .ride-date { font-size: clamp(29px,2.75vw,42px); line-height: 1.1; letter-spacing: -.035em; white-space: nowrap; }
 html[data-site-mode="rebel"] .meet-time { font-family: 'Rampage Anton',Impact,sans-serif; font-size: 29px; font-weight: 400; line-height: 1.1; margin-top: 7px; text-transform: uppercase; }
-html[data-site-mode="rebel"] .date-card>.location-status { display: none; }
+html[data-site-mode="rebel"] .date-card>.location-status { grid-area: auto; margin-top: 0.5rem; padding: 0; border: 0; }
 html[data-site-mode="rebel"] .compact-location { display: block; grid-area: 1/2/3/3; position: relative; border: 2px solid #161412; background: #efebdc; font-size: 14px; line-height: 1.35; }
 .compact-location summary { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 55px; padding: 10px 11px; list-style: none; font-weight: 800; cursor: pointer; }
 .compact-location summary::-webkit-details-marker { display: none; }
@@ -202,7 +202,8 @@ html[data-site-mode="rebel"] .monster-footer-emblem:focus-visible { outline: 3px
 html[data-site-mode="rebel"] .ride-date { white-space: normal; }
 @media (min-width: 901px) {
   html[data-site-mode="rebel"] .date-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  html[data-site-mode="rebel"] .date-card .email-signup { grid-area: 1/2/3/3; }
+  html[data-site-mode="rebel"] .date-card>.location-status { grid-column: 1; }
+  html[data-site-mode="rebel"] .date-card .email-signup { grid-area: 1/2/4/3; }
 }
 
 /* Keep the original art panel within the combined What is this section. */
